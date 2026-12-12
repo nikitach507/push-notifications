@@ -12,6 +12,7 @@ from aiogram.enums import ParseMode
 from src.bot.handlers import common, events
 from src.config.settings import settings
 from src.database.database import db_manager
+from src.database.migrations import run_migrations
 from src.scheduler.reminder_scheduler import ReminderScheduler
 
 # Configure logging
@@ -36,6 +37,7 @@ async def on_startup(bot: Bot, scheduler: ReminderScheduler) -> None:
     # Create database tables
     logger.info("Creating database tables...")
     await db_manager.create_tables()
+    await run_migrations(db_manager.engine)
 
     # Start reminder scheduler
     logger.info("Starting reminder scheduler...")

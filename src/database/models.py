@@ -36,6 +36,17 @@ class User(Base):
         return f"<User(telegram_id={self.telegram_id}, username={self.username})>"
 
 
+class EventStatus:
+    """Possible values of Event.status."""
+
+    ACTIVE = "active"
+    DONE = "done"
+    FAILED = "failed"
+    MISSED = "missed"
+
+    ARCHIVED = (DONE, FAILED, MISSED)
+
+
 class Event(Base):
     """Event model representing a user's event."""
 
@@ -48,6 +59,25 @@ class Event(Base):
     title: Mapped[str] = mapped_column(String(500))
     description: Mapped[str | None] = mapped_column(Text, nullable=True)
     event_date: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    # active | done | failed | missed (see EventStatus)
+    status: Mapped[str] = mapped_column(
+        String(20), default="active", server_default="active", index=True
+    )
+    # daily | weekly | monthly[:day] | yearly, None for one-off events.
+    # Only the latest occurrence of a series has it (see src/services/recurrence.py)
+    recurrence: Mapped[str | None] = mapped_column(String(20), nullable=True)
+    # When the event left the active list (done / failed / missed)
+    completed_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
+    # When the "time has come" message was sent
+    due_notified_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
+    # When the follow-up "you did not mark it" message was sent
+    nudge_sent_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now()
     )
